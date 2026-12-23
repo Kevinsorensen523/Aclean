@@ -26,8 +26,8 @@ const TWO_ETH = 2000000000000000000n;
 const service = (overrides) => ({
 	id: 7n,
 	logo: '',
-	name: 'Cuci AC Kevin',
-	category: 'Cuci AC',
+	name: 'Split AC Deep Clean',
+	category: 'AC Cleaning',
 	addressDetail: 'Street 5',
 	phoneNumber: '0812',
 	email: 'a@b.c',
@@ -150,9 +150,9 @@ test('blocks ordering your own service', async () => {
 
 const fillServiceForm = (cost) => {
 	const values = {
-		'Service Name': 'Cuci AC',
-		'Service Category': 'Cuci AC',
-		Address: 'Street 5',
+		'Service Name': 'AC Cleaning',
+		'Service Category': 'AC Cleaning',
+		'Service Area': 'Street 5',
 		'Phone Number': '0812',
 		'Email Address': 'a@b.c',
 		'Cost Service (ETH)': cost,
@@ -233,7 +233,7 @@ describe('without a wallet', () => {
 		connect({ getServiceById: service(), getAllOrders: [] }, NO_WALLET);
 		renderAt('/s/7', '/s/:id', <DetailService />);
 
-		expect(await screen.findByText('Cuci AC Kevin')).toBeInTheDocument();
+		expect(await screen.findByText('Split AC Deep Clean')).toBeInTheDocument();
 	});
 
 	test('the order page shows the service but blocks ordering', async () => {
@@ -245,15 +245,15 @@ describe('without a wallet', () => {
 	});
 
 	test.each([
-		['My Service', <MyService />],
-		['Transaction History', <TransactionHistory />],
-		['New Service', <NewService />],
+		['My services', <MyService />],
+		['My orders', <TransactionHistory />],
+		['Offer a service', <NewService />],
 	])('%s recommends MetaMask instead of looking empty', (_, page) => {
 		connect({}, NO_WALLET);
 		renderAt('/p', '/p', page);
 
 		expect(screen.getByText(INSTALL_TITLE)).toBeInTheDocument();
-		expect(screen.queryByText(/to display/)).not.toBeInTheDocument();
+		expect(screen.queryByText(/yet\./)).not.toBeInTheDocument();
 	});
 });
 
@@ -262,5 +262,5 @@ test('a failed load shows the reason instead of an empty list', async () => {
 	renderAt('/', '/', <Home />);
 
 	expect(await screen.findByText('Ganache is off')).toBeInTheDocument();
-	expect(screen.queryByText('No services to display')).not.toBeInTheDocument();
+	expect(screen.queryByText(/No services to display/)).not.toBeInTheDocument();
 });

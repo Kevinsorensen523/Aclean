@@ -35,9 +35,7 @@ export const WalletPrompt = ({ purpose }) => {
 	return (
 		<Card
 			role="status"
-			bgGradient="linear(to-br, black, orange.600)"
-			textColor={'white'}
-			variant="outline">
+			borderColor={'aclean.600'}>
 			<CardBody>
 				<Flex
 					justifyContent={'space-between'}
@@ -52,9 +50,9 @@ export const WalletPrompt = ({ purpose }) => {
 							size={'md'}>
 							{message.title}
 						</Heading>
-						<Text>{message.text}</Text>
+						<Text color={'whiteAlpha.800'}>{message.text}</Text>
 					</Stack>
-					<WalletButton colorScheme="orange" />
+					<WalletButton />
 				</Flex>
 			</CardBody>
 		</Card>

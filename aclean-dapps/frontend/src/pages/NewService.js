@@ -4,7 +4,6 @@ import {
 	ButtonGroup,
 	Card,
 	CardBody,
-	Flex,
 	FormControl,
 	FormLabel,
 	Input,
@@ -12,16 +11,15 @@ import {
 	Stack,
 	Textarea,
 } from '@chakra-ui/react';
-import { CloseIcon } from '@chakra-ui/icons';
 import { useNavigate } from 'react-router-dom';
 import { PageLayout } from '../components/PageLayout';
 import { WalletRequired } from '../components/WalletRequired';
+import { CATEGORIES } from '../utilities/categories';
 import { isImageUrl, parseEthToWei } from '../utilities/contractData';
 import { useNotify } from '../utilities/useNotify';
 import { useServiceContract } from '../utilities/useServiceContract';
 
-const CATEGORIES = ['Cuci AC', 'Tambah Freon', 'Pasang AC'];
-const OPTION_STYLE = { backgroundColor: '#00A991' };
+const OPTION_STYLE = { backgroundColor: '#00241E' };
 const EMPTY_FORM = {
 	logo: '',
 	name: '',
@@ -87,13 +85,9 @@ const NewServiceForm = () => {
 
 	return (
 		<>
-			<Card
-				width="full"
-				bgGradient="linear(to-br, black, aclean.500)"
-				variant="outline"
-				textColor={'white'}>
+			<Card maxWidth={'2xl'}>
 				<CardBody>
-					<Stack spacing="3">
+					<Stack spacing={5}>
 						<FormControl>
 							<FormLabel>Logo Link (optional)</FormLabel>
 							<Input
@@ -105,7 +99,7 @@ const NewServiceForm = () => {
 						<FormControl isRequired>
 							<FormLabel>Service Name</FormLabel>
 							<Input
-								placeholder="John Doe Service"
+								placeholder="Split AC deep clean"
 								{...fieldProps('name')}
 							/>
 						</FormControl>
@@ -128,9 +122,9 @@ const NewServiceForm = () => {
 							</Select>
 						</FormControl>
 						<FormControl isRequired>
-							<FormLabel>Address</FormLabel>
+							<FormLabel>Service Area</FormLabel>
 							<Textarea
-								placeholder="Sesame Street Number 05, Los Angeles, USA"
+								placeholder="Kebayoran Baru, South Jakarta"
 								{...fieldProps('addressDetail')}
 							/>
 						</FormControl>
@@ -138,7 +132,7 @@ const NewServiceForm = () => {
 							<FormLabel>Phone Number</FormLabel>
 							<Input
 								type={'tel'}
-								placeholder="+62 123-4678-9000"
+								placeholder="+62 800 555 0100"
 								{...fieldProps('phoneNumber')}
 							/>
 						</FormControl>
@@ -146,7 +140,7 @@ const NewServiceForm = () => {
 							<FormLabel>Email Address</FormLabel>
 							<Input
 								type={'email'}
-								placeholder="john.doe@email.com"
+								placeholder="you@example.com"
 								{...fieldProps('email')}
 							/>
 						</FormControl>
@@ -162,34 +156,25 @@ const NewServiceForm = () => {
 				</CardBody>
 			</Card>
 
-			<Flex
-				paddingTop={4}
-				justifyContent={'center'}>
-				<ButtonGroup>
-					<Button
-						leftIcon={<CloseIcon />}
-						colorScheme={'red'}
-						variant={'outline'}
-						backgroundColor={'white'}
-						fontWeight={500}
-						onClick={() => navigate(-1)}>
-						Cancel
-					</Button>
-					<Button
-						colorScheme={'aclean'}
-						fontWeight={500}
-						isLoading={isSending}
-						onClick={addService}>
-						Save Service
-					</Button>
-				</ButtonGroup>
-			</Flex>
+			<ButtonGroup marginTop={6}>
+				<Button
+					variant={'primary'}
+					isLoading={isSending}
+					onClick={addService}>
+					Save Service
+				</Button>
+				<Button
+					variant={'secondary'}
+					onClick={() => navigate(-1)}>
+					Cancel
+				</Button>
+			</ButtonGroup>
 		</>
 	);
 };
 
 export const NewService = () => (
-	<PageLayout title="New Service">
+	<PageLayout title="Offer a service">
 		<WalletRequired purpose="offer a service">
 			<NewServiceForm />
 		</WalletRequired>

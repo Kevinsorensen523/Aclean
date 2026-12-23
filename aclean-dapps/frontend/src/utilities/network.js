@@ -6,6 +6,15 @@ export const NETWORK = {
 	name: process.env.REACT_APP_NETWORK_NAME || 'Ganache',
 	rpcUrl: process.env.REACT_APP_RPC_URL || 'http://127.0.0.1:7545',
 	chainId: Number(process.env.REACT_APP_CHAIN_ID || 1337),
+	explorerUrl: process.env.REACT_APP_EXPLORER_URL || null,
+};
+
+// Null when the contract is not deployed or the network has no explorer.
+export const getContractUrl = () => {
+	const deployment = ServiceContract.networks[NETWORK.chainId];
+	return deployment && NETWORK.explorerUrl
+		? `${NETWORK.explorerUrl}/address/${deployment.address}`
+		: null;
 };
 
 const UNKNOWN_CHAIN_ERROR = 4902;

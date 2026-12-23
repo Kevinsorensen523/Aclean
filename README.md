@@ -192,6 +192,7 @@ Everything stored in the contract is public, including the contact details of pr
 
 ### Unreleased
 
+- Redesign the pages, fix the layout on phones, and use English everywhere
 - Run the public demo on the Sepolia testnet, with a notice that no real money is used
 - Fix payments: exact price check, prices in wei, payout to the original provider
 - Add order cancellation with refund, including a 14-day limit for started orders

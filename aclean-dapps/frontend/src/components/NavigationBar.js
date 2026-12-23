@@ -1,18 +1,9 @@
-import {
-	Box,
-	Heading,
-	Flex,
-	Spacer,
-	Center,
-	Container,
-	Tag,
-	Link as ChakraLink,
-} from '@chakra-ui/react';
-import {
-	NavLink as RouterLink,
-} from 'react-router-dom';
+import { Box, Container, Flex, Tag } from '@chakra-ui/react';
+import { NavLinks } from './NavLinks';
 import { TestnetNotice } from './TestnetNotice';
 import { WalletButton } from './WalletButton';
+import { Wordmark } from './Wordmark';
+import { shortenAddress } from '../utilities/contractData';
 import {
 	WALLET_STATUS,
 	useServiceContract,
@@ -22,89 +13,45 @@ export const NavigationBar = () => {
 	const { account, status } = useServiceContract();
 
 	return (
-		<Box
-			bg="aclean.700"
-			maxWidth={'100dvw'}
-			pb={2}
-			color="white"
-			roundedBottom={'lg'}>
+		<Box as="header">
 			<TestnetNotice />
 			<Box
-				bg="aclean.600"
-				w="100%"
-				pb={2}
-				color="white"
-				roundedBottom={'lg'}>
-				<Box
-					bg="aclean.500"
-					w="100%"
-					paddingY={4}
-					color="white"
-					roundedBottom={'lg'}>
-					<Container maxW={'container.xl'}>
-						<Flex>
-							<Center>
-								<ChakraLink
-									as={RouterLink}
-									to="/"
-									_activeLink={{ fontWeight: 900 }}
-									_hover={{ textDecoration: 'none' }}>
-									<Heading
-										as="h1"
-										size="3xl"
-										noOfLines={1}
-										fontStyle={'italic'}>
-										AClean
-									</Heading>
-								</ChakraLink>
-							</Center>
-							<Spacer />
-							<Center
-								gap={3}
-								fontSize={'sm'}>
-								<ChakraLink
-									as={RouterLink}
-									to="/transaction-history"
-									_activeLink={{ fontWeight: 900 }}
-									_hover={{ textDecoration: 'none' }}>
-									Transaction History
-								</ChakraLink>
-								<ChakraLink
-									as={RouterLink}
-									to="/my-service"
-									_activeLink={{ fontWeight: 900 }}
-									_hover={{ textDecoration: 'none' }}>
-									My Service
-								</ChakraLink>
-								<ChakraLink
-									as={RouterLink}
-									to="/about-us"
-									_activeLink={{ fontWeight: 900 }}
-									_hover={{ textDecoration: 'none' }}>
-									About Us
-								</ChakraLink>
-							</Center>
-							<Spacer />
-							<Center>
-								{status === WALLET_STATUS.CONNECTED ? (
-									<Tag
-										size={'lg'}
-										bgColor={'white'}
-										textColor={'aclean.500'}>
-										{`Connected: ${account.slice(0, 6)}...${account.slice(-4)}`}
-									</Tag>
-								) : (
-									<WalletButton
-										size={'sm'}
-										fontWeight={'500'}
-										bgColor={'white'}
-										textColor={'aclean.500'}
-									/>
-								)}
-							</Center>
+				bg="aclean.700"
+				borderBottom={'6px solid'}
+				borderColor={'aclean.600'}>
+				<Container maxW={'container.xl'}>
+					<Flex
+						paddingY={4}
+						columnGap={8}
+						rowGap={3}
+						alignItems={'center'}
+						justifyContent={'space-between'}
+						flexWrap={'wrap'}>
+						<Wordmark />
+						<Flex
+							as="nav"
+							aria-label="Main"
+							order={{ base: 3, md: 2 }}
+							width={{ base: 'full', md: 'auto' }}
+							gap={{ base: 4, md: 7 }}
+							fontSize={'sm'}>
+							<NavLinks />
 						</Flex>
-					</Container>
-				</Box>
+						<Box order={{ base: 2, md: 3 }}>
+							{status === WALLET_STATUS.CONNECTED ? (
+								<Tag
+									size={'lg'}
+									bg={'aclean.800'}
+									color={'white'}
+									aria-label={`Connected wallet ${account}`}>
+									{shortenAddress(account)}
+								</Tag>
+							) : (
+								<WalletButton size={'sm'} />
+							)}
+						</Box>
+					</Flex>
+				</Container>
 			</Box>
 		</Box>
 	);

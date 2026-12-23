@@ -14,7 +14,7 @@ test('opens without a wallet and recommends MetaMask', async () => {
 
 	render(<App />);
 
-	expect(await screen.findByText('No services to display')).toBeInTheDocument();
+	expect(await screen.findByText(/No services to display/)).toBeInTheDocument();
 	expect(
 		screen.getByText('We recommend installing MetaMask')
 	).toBeInTheDocument();

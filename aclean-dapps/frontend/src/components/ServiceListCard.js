@@ -1,40 +1,67 @@
-import { Card, CardBody, Flex, Heading, Stack, Tag } from '@chakra-ui/react';
+import {
+	Card,
+	CardBody,
+	Flex,
+	Heading,
+	Link as ChakraLink,
+	SimpleGrid,
+	Text,
+} from '@chakra-ui/react';
+import { Link } from 'react-router-dom';
 import { ServiceImage } from './ServiceImage';
+import { formatEth } from '../utilities/contractData';
+
+export const ServiceGrid = ({ children }) => (
+	<SimpleGrid
+		columns={{ base: 1, sm: 2, lg: 3 }}
+		spacing={6}>
+		{children}
+	</SimpleGrid>
+);
 
 // `children` holds the action buttons for this service.
-export const ServiceListCard = ({ service, children }) => (
+export const ServiceListCard = ({ service, detailPath, children }) => (
 	<Card
 		data-testid={`service-${service.id}`}
-		direction={'row'}
-		bgGradient="linear(to-br, black, aclean.500)"
-		textColor={'white'}
-		variant="outline">
-		<ServiceImage
-			service={service}
-			maxW={{ base: '100%', sm: '150px' }}
-		/>
-		<CardBody>
+		overflow={'hidden'}>
+		<ServiceImage service={service} />
+		<CardBody
+			display={'flex'}
+			flexDirection={'column'}>
+			<Text
+				fontSize={'sm'}
+				color={'aclean.200'}>
+				{service.category}
+			</Text>
+			<Heading
+				as={'h3'}
+				size={'md'}
+				marginTop={1}>
+				<ChakraLink
+					as={Link}
+					to={detailPath}>
+					{service.name}
+				</ChakraLink>
+			</Heading>
+			<Text
+				marginTop={2}
+				fontSize={'sm'}
+				color={'whiteAlpha.800'}
+				flex={1}>
+				{service.addressDetail}
+			</Text>
 			<Flex
-				direction={'row'}
+				marginTop={5}
+				gap={3}
+				alignItems={'center'}
 				justifyContent={'space-between'}
-				flexWrap={'wrap'}
-				alignItems={'center'}>
-				<Stack direction={'column'}>
-					<Tag
-						width={'fit-content'}
-						variant={'subtle'}
-						colorScheme={'aclean'}
-						size={'sm'}
-						rounded={'full'}>
-						{service.category}
-					</Tag>
-					<Heading
-						as={'h2'}
-						fontStyle={'italic'}>
-						{service.name}
-					</Heading>
-				</Stack>
-				<Flex gap={2}>{children}</Flex>
+				flexWrap={'wrap'}>
+				<Text
+					fontSize={'lg'}
+					fontWeight={600}>
+					{formatEth(service.cost)}
+				</Text>
+				{children}
 			</Flex>
 		</CardBody>
 	</Card>

@@ -22,6 +22,9 @@ const MS_PER_SECOND = 1000;
 export const isSameAddress = (a, b) =>
 	Boolean(a && b) && a.toLowerCase() === b.toLowerCase();
 
+export const shortenAddress = (address) =>
+	`${address.slice(0, 6)}...${address.slice(-4)}`;
+
 export const isImageUrl = (value) => /^https:\/\/\S+$/i.test(value);
 
 export const formatEth = (wei) => `${Web3.utils.fromWei(wei, 'ether')} ETH`;

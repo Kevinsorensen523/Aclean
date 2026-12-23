@@ -2,17 +2,17 @@ import { useCallback, useState } from 'react';
 import {
 	Alert,
 	AlertIcon,
+	Box,
 	Button,
 	ButtonGroup,
 	Card,
 	CardBody,
 	Flex,
 	Heading,
+	SimpleGrid,
 	Stack,
-	Tag,
 	Text,
 } from '@chakra-ui/react';
-import { CloseIcon } from '@chakra-ui/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DetailField } from '../components/DetailField';
 import { LoadState } from '../components/LoadState';
@@ -53,7 +53,7 @@ export const OrderService = () => {
 
 	if (!service) {
 		return (
-			<PageLayout title="Order Service">
+			<PageLayout title="Order a service">
 				<LoadState error={error} />
 			</PageLayout>
 		);
@@ -63,102 +63,94 @@ export const OrderService = () => {
 	const canOrder = Boolean(contract) && service.isActive && !isOwnService;
 
 	return (
-		<PageLayout title="Order Service">
-			<Stack spacing={3}>
-				<Card
-					width={'full'}
-					direction={{ base: 'column', sm: 'row' }}
-					overflow="hidden"
-					bgGradient="linear(to-br, black, aclean.500)"
-					textColor={'white'}
-					variant="outline">
+		<PageLayout title="Order a service">
+			<SimpleGrid
+				columns={{ base: 1, md: 2 }}
+				spacing={{ base: 6, md: 10 }}>
+				<Box>
 					<ServiceImage
 						service={service}
-						maxW="150px"
+						borderRadius={'xl'}
 					/>
-					<CardBody>
-						<Tag
-							variant={'subtle'}
-							colorScheme="aclean"
-							size={'sm'}
-							rounded={'full'}
-							mb={2}>
-							{service.category}
-						</Tag>
-						<Heading
-							size="xl"
-							fontStyle={'italic'}>
-							{service.name}
-						</Heading>
-						<Text fontFamily={'heading'}>{service.owner}</Text>
-						<Text
-							fontSize={'xl'}
-							fontStyle={'italic'}>
-							{formatEth(service.cost)}
-						</Text>
-					</CardBody>
-				</Card>
+					<Text
+						marginTop={5}
+						color={'aclean.200'}>
+						{service.category}
+					</Text>
+					<Heading
+						as={'h2'}
+						size={'lg'}>
+						{service.name}
+					</Heading>
+					<Text
+						marginTop={2}
+						color={'whiteAlpha.800'}>
+						{service.addressDetail}
+					</Text>
+				</Box>
 
-				<Card
-					bgGradient="linear(to-br, black, aclean.500)"
-					variant="outline"
-					textColor={'white'}>
-					<CardBody>
-						<Stack spacing="3">
-							<Text>
-								After ordering, contact the provider with your order number to
-								agree on the time and place. Your payment is held by the contract
-								until you confirm the work is done. If the work is started but
-								not completed within 14 days, you can take a refund.
-							</Text>
-							<DetailField label="Phone Number">{service.phoneNumber}</DetailField>
-							<DetailField label="Email Address">{service.email}</DetailField>
-						</Stack>
-					</CardBody>
-				</Card>
+				<Stack spacing={5}>
+					<Card>
+						<CardBody>
+							<Stack spacing={4}>
+								<Flex
+									justifyContent={'space-between'}
+									alignItems={'baseline'}>
+									<Text>Total</Text>
+									<Text
+										fontSize={'2xl'}
+										fontWeight={600}>
+										{formatEth(service.cost)}
+									</Text>
+								</Flex>
+								<Text color={'whiteAlpha.800'}>
+									After ordering, contact the provider with your order number to
+									agree on the time and place. Your payment is held by the
+									contract until you confirm the work is done. If the work is
+									started but not completed within 14 days, you can take a
+									refund.
+								</Text>
+								<DetailField label="Phone">{service.phoneNumber}</DetailField>
+								<DetailField label="Email">{service.email}</DetailField>
+								<ButtonGroup>
+									<Button
+										variant={'primary'}
+										isDisabled={!canOrder}
+										isLoading={isSending}
+										onClick={handleOrder}>
+										Place Order
+									</Button>
+									<Button
+										variant={'secondary'}
+										onClick={() => navigate(-1)}>
+										Back
+									</Button>
+								</ButtonGroup>
+							</Stack>
+						</CardBody>
+					</Card>
 
-				{service.isActive && <WalletPrompt purpose="order this service" />}
-				{isOwnService && (
-					<Alert
-						status="warning"
-						textColor={'black'}>
-						<AlertIcon />
-						You cannot order your own service.
-					</Alert>
-				)}
-				{!service.isActive && (
-					<Alert
-						status="warning"
-						textColor={'black'}>
-						<AlertIcon />
-						This service is no longer available.
-					</Alert>
-				)}
-			</Stack>
-
-			<Flex
-				paddingTop={4}
-				justifyContent={'center'}>
-				<ButtonGroup>
-					<Button
-						leftIcon={<CloseIcon />}
-						colorScheme={'red'}
-						variant={'outline'}
-						backgroundColor={'white'}
-						fontWeight={500}
-						onClick={() => navigate(-1)}>
-						Back
-					</Button>
-					<Button
-						colorScheme={'aclean'}
-						fontWeight={500}
-						isDisabled={!canOrder}
-						isLoading={isSending}
-						onClick={handleOrder}>
-						Place Order
-					</Button>
-				</ButtonGroup>
-			</Flex>
+					{service.isActive && <WalletPrompt purpose="order this service" />}
+					{isOwnService && (
+						<Alert
+							status="warning"
+							borderRadius={'xl'}
+							color={'black'}>
+							<AlertIcon />
+							You cannot order your own service.
+						</Alert>
+					)}
+					{!service.isActive && (
+						<Alert
+							status="warning"
+							borderRadius={'xl'}
+							color={'black'}>
+							<AlertIcon />
+							This service is no longer available.
+						</Alert>
+					)}
+				</Stack>
+			</SimpleGrid>
 		</PageLayout>
 	);
 };
