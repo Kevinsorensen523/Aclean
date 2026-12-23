@@ -131,7 +131,7 @@ The following steps may help you to host this project locally.
 2. The provider starts the order.
 3. The customer confirms the work is done, and the contract pays the provider.
 
-The customer can cancel for a full refund until the provider starts the order. The provider can cancel and refund at any time before completion.
+The customer can cancel for a full refund until the provider starts the order. If a started order is not confirmed within 14 days, the customer can take a full refund. The provider can cancel and refund at any time before completion.
 
 Everything stored in the contract is public, including the contact details of providers. Customers' contact details are not collected; the customer contacts the provider with the order number.
 
@@ -186,7 +186,7 @@ Everything stored in the contract is public, including the contact details of pr
 ### Unreleased
 
 - Fix payments: exact price check, prices in wei, payout to the original provider
-- Add order cancellation with refund
+- Add order cancellation with refund, including a 14-day limit for started orders
 - Use permanent service and order IDs
 - Prices are in ETH only, and decimals such as 0.01 are allowed
 - Allow browsing without a wallet, and recommend MetaMask when one is needed

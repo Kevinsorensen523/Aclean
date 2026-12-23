@@ -25,6 +25,7 @@ contract ServiceContract {
     }
 
     /// @dev Price and provider are copied from the service when the order is placed.
+    /// `refundableAt` is 0 until the provider starts the order.
     struct Order {
         uint256 id;
         address user;
@@ -32,8 +33,12 @@ contract ServiceContract {
         uint256 serviceId;
         uint256 price;
         uint256 createdAt;
+        uint256 refundableAt;
         OrderStatus status;
     }
+
+    /// @notice How long a started order can stay unconfirmed before the customer can take a refund.
+    uint256 public constant REFUND_DELAY = 14 days;
 
     Service[] private services;
     Order[] private orders;
@@ -108,6 +113,7 @@ contract ServiceContract {
                 serviceId: serviceId,
                 price: msg.value,
                 createdAt: block.timestamp,
+                refundableAt: 0,
                 status: OrderStatus.Pending
             })
         );
@@ -120,6 +126,7 @@ contract ServiceContract {
         require(order.status == OrderStatus.Pending, "Order must be pending");
 
         order.status = OrderStatus.InProgress;
+        order.refundableAt = block.timestamp + REFUND_DELAY;
         emit OrderStarted(orderId);
     }
 
@@ -135,8 +142,8 @@ contract ServiceContract {
         _sendEther(order.provider, order.price);
     }
 
-    /// @notice Refunds the customer. Customers can cancel until the work starts;
-    /// providers can cancel until the order is completed.
+    /// @notice Refunds the customer. Providers can cancel until the order is completed.
+    /// Customers can cancel until the work starts, and again once REFUND_DELAY has passed.
     function cancelOrder(uint256 orderId) external orderExists(orderId) {
         Order storage order = orders[orderId];
         bool isProvider = order.provider == msg.sender;
@@ -145,7 +152,8 @@ contract ServiceContract {
             order.status == OrderStatus.Pending || order.status == OrderStatus.InProgress,
             "Order already closed"
         );
-        require(isProvider || order.status == OrderStatus.Pending, "Order already started");
+        // refundableAt is 0 while pending, so this only blocks customers of started orders.
+        require(isProvider || block.timestamp >= order.refundableAt, "Refund not available yet");
 
         order.status = OrderStatus.Cancelled;
         emit OrderCancelled(orderId);

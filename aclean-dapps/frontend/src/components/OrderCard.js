@@ -12,7 +12,7 @@ import {
 import { ArrowForwardIcon } from '@chakra-ui/icons';
 import { Link as ReactRouterLink } from 'react-router-dom';
 import { OrderStatusTag } from './OrderStatusTag';
-import { formatEth } from '../utilities/contractData';
+import { ORDER_STATUS, formatEth } from '../utilities/contractData';
 
 // `children` holds the action buttons for this order.
 export const OrderCard = ({ order, serviceName, counterparty, children }) => (
@@ -39,6 +39,12 @@ export const OrderCard = ({ order, serviceName, counterparty, children }) => (
 							{serviceName}
 						</Heading>
 						<Text fontFamily={'heading'}>{counterparty}</Text>
+						{order.status === ORDER_STATUS.IN_PROGRESS && (
+							<Text fontSize={'xs'}>
+								If not confirmed, the customer can take a refund from{' '}
+								{order.refundableAt.toUTCString()}
+							</Text>
+						)}
 					</Box>
 				</Stack>
 				<Stack direction={'column'}>

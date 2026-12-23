@@ -7,6 +7,7 @@ import { PageLayout } from '../components/PageLayout';
 import { WalletRequired } from '../components/WalletRequired';
 import {
 	ORDER_STATUS,
+	canCustomerCancel,
 	isSameAddress,
 	toOrder,
 	toService,
@@ -114,7 +115,7 @@ const OrderLists = () => {
 								doneText: 'confirmed',
 								colorScheme: 'green',
 							})}
-						{order.status === ORDER_STATUS.PENDING && renderCancel(order)}
+						{canCustomerCancel(order) && renderCancel(order)}
 					</OrderCard>
 				))}
 			</Stack>

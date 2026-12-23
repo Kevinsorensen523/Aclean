@@ -1,4 +1,6 @@
 import {
+	ORDER_STATUS,
+	canCustomerCancel,
 	formatEth,
 	isImageUrl,
 	isSameAddress,
@@ -43,6 +45,7 @@ test('converts the BigInt values of an order', () => {
 		serviceId: 7n,
 		price: 5n,
 		createdAt: 60n,
+		refundableAt: 0n,
 		status: 1n,
 	});
 
@@ -53,6 +56,20 @@ test('converts the BigInt values of an order', () => {
 		serviceId: 7,
 		price: '5',
 		createdAt: new Date(60000),
+		refundableAt: null,
 		status: 1,
 	});
+});
+
+test.each([
+	['pending', ORDER_STATUS.PENDING, null, true],
+	['started, before the limit', ORDER_STATUS.IN_PROGRESS, 1001, false],
+	['started, at the limit', ORDER_STATUS.IN_PROGRESS, 1000, true],
+	['completed', ORDER_STATUS.COMPLETED, 500, false],
+	['cancelled', ORDER_STATUS.CANCELLED, 500, false],
+])('customer refund when the order is %s', (_, status, limit, expected) => {
+	const refundableAt = limit === null ? null : new Date(limit);
+	expect(canCustomerCancel({ status, refundableAt }, new Date(1000))).toBe(
+		expected
+	);
 });

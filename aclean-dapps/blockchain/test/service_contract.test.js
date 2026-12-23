@@ -4,6 +4,19 @@ const { toBN, toWei } = web3.utils;
 const PRICE = toWei("2", "ether");
 const STATUS = { PENDING: "0", IN_PROGRESS: "1", COMPLETED: "2", CANCELLED: "3" };
 
+const REFUND_DELAY_SECONDS = 14 * 24 * 60 * 60;
+
+const sendRpc = (method, params = []) =>
+  new Promise((resolve, reject) =>
+    web3.currentProvider.send({ jsonrpc: "2.0", id: Date.now(), method, params }, (error, response) =>
+      error || response.error ? reject(error || response.error) : resolve(response.result)
+    )
+  );
+const increaseTime = async (seconds) => {
+  await sendRpc("evm_increaseTime", [seconds]);
+  await sendRpc("evm_mine");
+};
+
 const expectRevert = async (promise, reason) => {
   let error = null;
   try {
@@ -173,7 +186,35 @@ contract("ServiceContract", ([provider, otherProvider, customer, stranger]) => {
       assert.equal(await contractBalance(), PRICE);
 
       await instance.startOrder(1, { from: provider });
-      await expectRevert(instance.cancelOrder(1, { from: customer }), "Order already started");
+      await expectRevert(instance.cancelOrder(1, { from: customer }), "Refund not available yet");
+    });
+
+    it("refunds the customer of a started order only after the time limit", async () => {
+      await instance.startOrder(0, { from: provider });
+      const [order] = await instance.getAllOrders();
+      const { timestamp } = await web3.eth.getBlock("latest");
+      assert.equal(Number(order.refundableAt), Number(timestamp) + REFUND_DELAY_SECONDS);
+
+      await increaseTime(REFUND_DELAY_SECONDS - 60);
+      await expectRevert(instance.cancelOrder(0, { from: customer }), "Refund not available yet");
+
+      await increaseTime(61);
+      await expectRevert(instance.cancelOrder(0, { from: stranger }), "Not your order");
+      await instance.cancelOrder(0, { from: customer });
+
+      assert.equal(await contractBalance(), "0");
+      assert.equal(await statusOf(0), STATUS.CANCELLED);
+      await expectRevert(instance.confirmOrder(0, { from: customer }), "Order must be in progress");
+    });
+
+    it("still lets the customer confirm after the time limit", async () => {
+      await instance.startOrder(0, { from: provider });
+      await increaseTime(REFUND_DELAY_SECONDS + 1);
+
+      await instance.confirmOrder(0, { from: customer });
+
+      assert.equal(await statusOf(0), STATUS.COMPLETED);
+      await expectRevert(instance.cancelOrder(0, { from: customer }), "Order already closed");
     });
 
     it("lets the provider refund an order in progress", async () => {

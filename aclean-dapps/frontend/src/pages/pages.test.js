@@ -20,6 +20,7 @@ jest.mock('../utilities/useServiceContract', () => ({
 
 const ME = '0xAAAA';
 const OTHER = '0xBBBB';
+const FAR_FUTURE = 9999999999n;
 const TWO_ETH = 2000000000000000000n;
 
 const service = (overrides) => ({
@@ -42,6 +43,7 @@ const order = (overrides) => ({
 	serviceId: 7n,
 	price: TWO_ETH,
 	createdAt: 1700000000n,
+	refundableAt: 0n,
 	status: 0n,
 	...overrides,
 });
@@ -89,8 +91,9 @@ const renderAt = (path, route, element) =>
 	);
 
 test.each([
-	['Confirm Completion', 'confirmOrder', { status: 1n }],
+	['Confirm Completion', 'confirmOrder', { status: 1n, refundableAt: FAR_FUTURE }],
 	['Cancel & Refund', 'cancelOrder', { status: 0n }],
+	['Cancel & Refund', 'cancelOrder', { status: 1n, refundableAt: 1700000001n }],
 	['Start Order', 'startOrder', { user: OTHER, provider: ME }],
 ])('"%s" sends the order ID, not the service ID', async (label, method, data) => {
 	const sent = connect({
@@ -106,6 +109,18 @@ test.each([
 	await waitFor(() => expect(sent).toHaveLength(1));
 	expect(sent).toEqual([{ method, args: [5], options: { from: ME } }]);
 	await waitFor(() => expect(card.getByText(label)).toBeEnabled());
+});
+
+test('hides the customer refund before the time limit', async () => {
+	connect({
+		getAllOrders: [order({ status: 1n, refundableAt: FAR_FUTURE })],
+		getServiceById: service(),
+	});
+	renderAt('/h', '/h', <TransactionHistory />);
+
+	const card = within(await screen.findByTestId('order-5'));
+	expect(card.getByText(/can take a refund from/)).toBeInTheDocument();
+	expect(card.queryByText('Cancel & Refund')).not.toBeInTheDocument();
 });
 
 test('ordering pays exactly the price in wei', async () => {

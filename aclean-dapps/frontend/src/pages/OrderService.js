@@ -108,7 +108,8 @@ export const OrderService = () => {
 							<Text>
 								After ordering, contact the provider with your order number to
 								agree on the time and place. Your payment is held by the contract
-								until you confirm the work is done.
+								until you confirm the work is done. If the work is started but
+								not completed within 14 days, you can take a refund.
 							</Text>
 							<DetailField label="Phone Number">{service.phoneNumber}</DetailField>
 							<DetailField label="Email Address">{service.email}</DetailField>

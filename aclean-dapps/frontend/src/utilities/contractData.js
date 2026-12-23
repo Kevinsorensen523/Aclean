@@ -34,6 +34,8 @@ export const parseEthToWei = (amount) => {
 	return BigInt(wei) > 0n ? wei : null;
 };
 
+const toDate = (seconds) => new Date(Number(seconds) * MS_PER_SECOND);
+
 // web3 returns every uint as a BigInt. Amounts stay as strings to keep precision.
 export const toService = (raw) => ({
 	id: Number(raw.id),
@@ -54,6 +56,13 @@ export const toOrder = (raw) => ({
 	provider: raw.provider,
 	serviceId: Number(raw.serviceId),
 	price: raw.price.toString(),
-	createdAt: new Date(Number(raw.createdAt) * MS_PER_SECOND),
+	createdAt: toDate(raw.createdAt),
+	// null until the provider starts the order
+	refundableAt: Number(raw.refundableAt) ? toDate(raw.refundableAt) : null,
 	status: Number(raw.status),
 });
+
+// Same rule as cancelOrder() in ServiceContract.sol, for the customer.
+export const canCustomerCancel = ({ status, refundableAt }, now = new Date()) =>
+	status === ORDER_STATUS.PENDING ||
+	(status === ORDER_STATUS.IN_PROGRESS && now >= refundableAt);
