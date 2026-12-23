@@ -23,12 +23,12 @@ Aclean Dapps Github Repository along with Documentation for running the Applicat
   - backend/
     - JSON CORS Testing
   - blockchain/
-    - build/
-      - Compiled Contract in JSON
     - contracts/
       - Smart Contract (Solidity)
     - migrations/
       - Deploy Contract
+    - test/
+      - Smart Contract Tests
   - frontend/
     - build/
       - Build Info
@@ -36,7 +36,7 @@ Aclean Dapps Github Repository along with Documentation for running the Applicat
       - Font etc..
     - src/
       - components
-      - contracts (copy compiled Contract from blockchain directory)
+      - contracts (compiled Contract, written here by Truffle)
       - pages
       - theme
       - utilities
@@ -99,11 +99,10 @@ The following steps may help you to host this project locally.
    npm install -g truffle
    ```
 
-8. Compile and Copy the Compiled Contract in JSON from blockchain directory to frontend/src/contracts
+8. Compile and deploy the contract. Truffle writes the compiled contract and its address straight into `frontend/src/contracts`, so there is nothing to copy. Repeat this step whenever the contract changes or you create a new Ganache workspace.
 
    ```bash
     cd aclean-dapps/blockchain
-    truffle compile
     truffle migrate --reset --network development
    ```
 
@@ -113,10 +112,33 @@ The following steps may help you to host this project locally.
    npm start
    ```
 
+## Running the Tests
+
+- Smart contract (Ganache must be running on port 7545)
+  ```bash
+  cd aclean-dapps/blockchain
+  truffle test
+  ```
+- Frontend
+  ```bash
+  cd aclean-dapps/frontend
+  npm test
+  ```
+
+## How Payments Work
+
+1. The customer pays the exact price in ETH when ordering. The contract holds the payment.
+2. The provider starts the order.
+3. The customer confirms the work is done, and the contract pays the provider.
+
+The customer can cancel for a full refund until the provider starts the order. If a started order is not confirmed within 14 days, the customer can take a full refund. The provider can cancel and refund at any time before completion.
+
+Everything stored in the contract is public, including the contact details of providers. Customers' contact details are not collected; the customer contacts the provider with the order number.
+
 ## Miscellaneous Information
 
-- Please run the Project in a browser connected to Metamask, Project denied a browser without Crypto Wallet
-- Please Unlock Your Metamask Wallet to run the project smoothly
+- You can browse services without a wallet. We recommend installing MetaMask, because you need it to order or offer a service
+- Services are read through the network in `frontend/.env.example` (Ganache by default), so Ganache must be running. To use another network, copy that file to `.env.local` and change the values
 - Don't use currency other than ETH and don't use real ETH
 
 ### Work Organization
@@ -160,6 +182,15 @@ The following steps may help you to host this project locally.
    1. For Aclean-dapps name the release title and tag with `vx.x.x`
 
 ## Changes Log 📜
+
+### Unreleased
+
+- Fix payments: exact price check, prices in wei, payout to the original provider
+- Add order cancellation with refund, including a 14-day limit for started orders
+- Use permanent service and order IDs
+- Prices are in ETH only, and decimals such as 0.01 are allowed
+- Allow browsing without a wallet, and recommend MetaMask when one is needed
+- Add smart contract and frontend tests
 
 ### Version 1.0.0
 

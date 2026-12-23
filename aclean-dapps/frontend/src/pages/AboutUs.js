@@ -3,14 +3,10 @@ import {
 	Box,
 	Container,
 	Text,
-	Divider,
 	Flex,
 	Card,
 	CardBody,
-	CardFooter,
-	Button,
 	Image,
-	ButtonGroup,
 	Stack,
 } from '@chakra-ui/react';
 import { FooterBar } from '../components/FooterBar';

@@ -1,8 +1,21 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
+import { getDeployedContract } from './utilities/network';
 
-test('renders learn react link', () => {
-  render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+jest.mock('./utilities/network', () => ({
+	...jest.requireActual('./utilities/network'),
+	getDeployedContract: jest.fn(),
+}));
+
+test('opens without a wallet and recommends MetaMask', async () => {
+	getDeployedContract.mockResolvedValue({
+		methods: { getAllServices: () => ({ call: async () => [] }) },
+	});
+
+	render(<App />);
+
+	expect(await screen.findByText('No services to display')).toBeInTheDocument();
+	expect(
+		screen.getByText('We recommend installing MetaMask')
+	).toBeInTheDocument();
 });

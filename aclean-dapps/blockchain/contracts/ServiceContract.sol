@@ -1,8 +1,18 @@
 // SPDX-License-Identifier: MIT
 pragma solidity >=0.8.19;
 
+/// @title AClean service marketplace with escrowed payments
+/// @notice All prices are in wei. IDs are permanent: they never shift or get reused.
 contract ServiceContract {
+    enum OrderStatus {
+        Pending,
+        InProgress,
+        Completed,
+        Cancelled
+    }
+
     struct Service {
+        uint256 id;
         string logo;
         string name;
         string category;
@@ -10,27 +20,40 @@ contract ServiceContract {
         string phoneNumber;
         string email;
         uint256 cost;
-        string currency;
         address owner;
+        bool isActive;
     }
 
+    /// @dev Price and provider are copied from the service when the order is placed.
+    /// `refundableAt` is 0 until the provider starts the order.
     struct Order {
+        uint256 id;
         address user;
+        address provider;
         uint256 serviceId;
-        bool isCompleted;
-        string status;
+        uint256 price;
+        uint256 createdAt;
+        uint256 refundableAt;
+        OrderStatus status;
     }
 
-    mapping(address => Service[]) public services;
-    Order[] public orders;
-    address[] public serviceProviders;
-    uint256 public orderCount;
+    /// @notice How long a started order can stay unconfirmed before the customer can take a refund.
+    uint256 public constant REFUND_DELAY = 14 days;
 
-    event ServiceAdded(address indexed user, string name);
-    event ServiceDeleted(address indexed user, string name);
-    event OrderPlaced(address indexed user, uint256 serviceId, uint256 orderId);
-    event OrderCompleted(uint256 orderId);
-    event OrderStarted(uint256 orderId);
+    Service[] private services;
+    Order[] private orders;
+
+    event ServiceAdded(address indexed user, uint256 indexed serviceId, string name);
+    event ServiceDeleted(address indexed user, uint256 indexed serviceId, string name);
+    event OrderPlaced(address indexed user, uint256 indexed serviceId, uint256 indexed orderId);
+    event OrderStarted(uint256 indexed orderId);
+    event OrderCompleted(uint256 indexed orderId);
+    event OrderCancelled(uint256 indexed orderId);
+
+    modifier orderExists(uint256 orderId) {
+        require(orderId < orders.length, "Order not found");
+        _;
+    }
 
     function addService(
         string memory _logo,
@@ -39,141 +62,169 @@ contract ServiceContract {
         string memory _addressDetail,
         string memory _phoneNumber,
         string memory _email,
-        uint256 _cost,
-        string memory _currency
-    ) public {
+        uint256 _cost
+    ) external {
         require(bytes(_name).length > 0, "Service name required");
         require(bytes(_category).length > 0, "Service category required");
         require(bytes(_addressDetail).length > 0, "Address required");
         require(bytes(_phoneNumber).length > 0, "Phone number required");
         require(bytes(_email).length > 0, "Email required");
         require(_cost > 0, "Cost must be greater than zero");
-        require(bytes(_currency).length > 0, "Currency required");
 
-        Service memory newService = Service({
-            logo: _logo,
-            name: _name,
-            category: _category,
-            addressDetail: _addressDetail,
-            phoneNumber: _phoneNumber,
-            email: _email,
-            cost: _cost,
-            currency: _currency,
-            owner: msg.sender
-        });
-
-        services[msg.sender].push(newService);
-        if (services[msg.sender].length == 1) {
-            serviceProviders.push(msg.sender);
-        }
-        emit ServiceAdded(msg.sender, _name);
+        uint256 serviceId = services.length;
+        services.push(
+            Service({
+                id: serviceId,
+                logo: _logo,
+                name: _name,
+                category: _category,
+                addressDetail: _addressDetail,
+                phoneNumber: _phoneNumber,
+                email: _email,
+                cost: _cost,
+                owner: msg.sender,
+                isActive: true
+            })
+        );
+        emit ServiceAdded(msg.sender, serviceId, _name);
     }
 
-    function getServices(address _user) public view returns (Service[] memory) {
-        return services[_user];
+    /// @notice Hides a service from new customers. Existing orders are not affected.
+    function deleteService(uint256 serviceId) external {
+        Service storage service = _activeService(serviceId);
+        require(service.owner == msg.sender, "Only the owner can delete the service");
+
+        service.isActive = false;
+        emit ServiceDeleted(msg.sender, serviceId, service.name);
     }
 
-    function deleteService(uint256 index) public {
-        require(index < services[msg.sender].length, "Service index out of bounds");
-        Service[] storage userServices = services[msg.sender];
+    /// @notice Orders a service. The payment is held here until completion or cancellation.
+    function placeOrder(uint256 serviceId) external payable {
+        Service storage service = _activeService(serviceId);
+        require(service.owner != msg.sender, "Cannot order your own service");
+        require(msg.value == service.cost, "Incorrect payment amount");
 
-        string memory serviceName = userServices[index].name;
-
-        for (uint256 i = index; i < userServices.length - 1; i++) {
-            userServices[i] = userServices[i + 1];
-        }
-        userServices.pop();
-        emit ServiceDeleted(msg.sender, serviceName);
+        uint256 orderId = orders.length;
+        orders.push(
+            Order({
+                id: orderId,
+                user: msg.sender,
+                provider: service.owner,
+                serviceId: serviceId,
+                price: msg.value,
+                createdAt: block.timestamp,
+                refundableAt: 0,
+                status: OrderStatus.Pending
+            })
+        );
+        emit OrderPlaced(msg.sender, serviceId, orderId);
     }
 
-    function getAllServices() public view returns (Service[] memory) {
-        uint totalServices;
-        for (uint i = 0; i < serviceProviders.length; i++) {
-            totalServices += services[serviceProviders[i]].length;
-        }
-
-        Service[] memory allServices = new Service[](totalServices);
-        uint counter = 0;
-        for (uint i = 0; i < serviceProviders.length; i++) {
-            for (uint j = 0; j < services[serviceProviders[i]].length; j++) {
-                allServices[counter] = services[serviceProviders[i]][j];
-                counter++;
-            }
-        }
-
-        return allServices;
-    }
-
-    function placeOrder(uint256 serviceId) public payable {
-        Service memory service = getServiceById(serviceId);
-
-        orders.push(Order({
-            user: msg.sender,
-            serviceId: serviceId,
-            isCompleted: false,
-            status: "Pending"
-        }));
-
-        emit OrderPlaced(msg.sender, serviceId, orderCount);
-        orderCount++;
-    }
-
-    function startOrder(uint256 orderId) public {
+    function startOrder(uint256 orderId) external orderExists(orderId) {
         Order storage order = orders[orderId];
-        require(keccak256(bytes(order.status)) == keccak256(bytes("Pending")), "Order must be pending");
-        Service memory service = getServiceById(order.serviceId);
-        require(service.owner == msg.sender, "Only the service provider can start the order");
-        order.status = "In Progress";
+        require(order.provider == msg.sender, "Only the service provider can start the order");
+        require(order.status == OrderStatus.Pending, "Order must be pending");
+
+        order.status = OrderStatus.InProgress;
+        order.refundableAt = block.timestamp + REFUND_DELAY;
         emit OrderStarted(orderId);
     }
 
-    function confirmOrder(uint256 orderId) public {
+    /// @notice The customer confirms the work is done, which pays the provider.
+    function confirmOrder(uint256 orderId) external orderExists(orderId) {
         Order storage order = orders[orderId];
-        require(keccak256(bytes(order.status)) == keccak256(bytes("In Progress")), "Order must be in progress");
         require(order.user == msg.sender, "Only the customer can confirm the order");
-        order.status = "Completed";
-        Service memory service = getServiceById(order.serviceId);
-        payable(service.owner).transfer(service.cost);
+        require(order.status == OrderStatus.InProgress, "Order must be in progress");
+
+        // Update the state before sending ETH so a re-entrant call cannot be paid twice.
+        order.status = OrderStatus.Completed;
         emit OrderCompleted(orderId);
+        _sendEther(order.provider, order.price);
     }
 
-    function getServiceById(uint256 serviceId) public view returns (Service memory) {
-        uint counter = 0;
-        for (uint i = 0; i < serviceProviders.length; i++) {
-            for (uint j = 0; j < services[serviceProviders[i]].length; j++) {
-                if (counter == serviceId) {
-                    return services[serviceProviders[i]][j];
-                }
-                counter++;
-            }
-        }
-        revert("Service not found");
+    /// @notice Refunds the customer. Providers can cancel until the order is completed.
+    /// Customers can cancel until the work starts, and again once REFUND_DELAY has passed.
+    function cancelOrder(uint256 orderId) external orderExists(orderId) {
+        Order storage order = orders[orderId];
+        bool isProvider = order.provider == msg.sender;
+        require(isProvider || order.user == msg.sender, "Not your order");
+        require(
+            order.status == OrderStatus.Pending || order.status == OrderStatus.InProgress,
+            "Order already closed"
+        );
+        // refundableAt is 0 while pending, so this only blocks customers of started orders.
+        require(isProvider || block.timestamp >= order.refundableAt, "Refund not available yet");
+
+        order.status = OrderStatus.Cancelled;
+        emit OrderCancelled(orderId);
+        _sendEther(order.user, order.price);
     }
 
-    function getAllOrders() public view returns (Order[] memory) {
-        Order[] memory allOrders = new Order[](orderCount);
-        for (uint i = 0; i < orderCount; i++) {
-            allOrders[i] = orders[i];
-        }
-        return allOrders;
+    /// @notice Returns the active services of one provider.
+    function getServices(address owner) external view returns (Service[] memory) {
+        return _activeServices(owner);
     }
 
-    function getOrdersByStatus(bool isCompleted) public view returns (Order[] memory) {
-        uint count = 0;
-        for (uint i = 0; i < orderCount; i++) {
-            if (orders[i].isCompleted == isCompleted) {
-                count++;
-            }
+    /// @notice Returns every active service.
+    function getAllServices() external view returns (Service[] memory) {
+        return _activeServices(address(0));
+    }
+
+    /// @notice Also returns deleted services, so old orders can still show their details.
+    function getServiceById(uint256 serviceId) external view returns (Service memory) {
+        require(serviceId < services.length, "Service not found");
+        return services[serviceId];
+    }
+
+    function getAllOrders() external view returns (Order[] memory) {
+        return orders;
+    }
+
+    function getOrdersByStatus(OrderStatus status) external view returns (Order[] memory) {
+        uint256 count = 0;
+        for (uint256 i = 0; i < orders.length; i++) {
+            if (orders[i].status == status) count++;
         }
 
-        Order[] memory filteredOrders = new Order[](count);
-        uint index = 0;
-        for (uint i = 0; i < orderCount; i++) {
-            if (orders[i].isCompleted == isCompleted) {
-                filteredOrders[index] = orders[i];
-                index++;
-            }
+        Order[] memory result = new Order[](count);
+        uint256 next = 0;
+        for (uint256 i = 0; i < orders.length; i++) {
+            if (orders[i].status == status) result[next++] = orders[i];
         }
-        return filteredOrders;
+        return result;
+    }
+
+    function orderCount() external view returns (uint256) {
+        return orders.length;
+    }
+
+    function _activeService(uint256 serviceId) private view returns (Service storage service) {
+        require(serviceId < services.length, "Service not found");
+        service = services[serviceId];
+        require(service.isActive, "Service not available");
+    }
+
+    /// @dev The zero address matches every owner.
+    function _activeServices(address owner) private view returns (Service[] memory) {
+        uint256 count = 0;
+        for (uint256 i = 0; i < services.length; i++) {
+            if (_isListed(services[i], owner)) count++;
+        }
+
+        Service[] memory result = new Service[](count);
+        uint256 next = 0;
+        for (uint256 i = 0; i < services.length; i++) {
+            if (_isListed(services[i], owner)) result[next++] = services[i];
+        }
+        return result;
+    }
+
+    function _isListed(Service storage service, address owner) private view returns (bool) {
+        return service.isActive && (owner == address(0) || service.owner == owner);
+    }
+
+    function _sendEther(address recipient, uint256 amount) private {
+        (bool success, ) = payable(recipient).call{value: amount}("");
+        require(success, "ETH transfer failed");
     }
 }
