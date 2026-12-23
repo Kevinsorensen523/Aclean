@@ -60,8 +60,9 @@ export const AboutUs = () => {
 							maxW="sm">
 							<CardBody>
 								<Image
-									src="https://media.licdn.com/dms/image/D5603AQHhkz2QS2dd7g/profile-displayphoto-shrink_800_800/0/1692074868795?e=1721260800&v=beta&t=6-8P1lYAcLfqSJKgtfHlArj-8qn1xg51AO2sC8Nbq1g"
-									alt="Green double couch with wooden legs"
+									src="https://github.com/adhityabaguswicaksono.png?size=400"
+									alt="Adhitya Bagus Wicaksono"
+									width="full"
 									borderRadius="lg"
 								/>
 								<Stack
@@ -85,8 +86,9 @@ export const AboutUs = () => {
 							maxW="sm">
 							<CardBody>
 								<Image
-									src="https://media.licdn.com/dms/image/D5603AQE6buJlYOWwAQ/profile-displayphoto-shrink_800_800/0/1713524466659?e=1721260800&v=beta&t=XKRff9TjtBYQEjjm_28Z41glYYGKP43QRZTwVR602M8"
-									alt="Green double couch with wooden legs"
+									src="https://github.com/Kevinsorensen523.png?size=400"
+									alt="Kevin Sorensen"
+									width="full"
 									borderRadius="lg"
 								/>
 								<Stack

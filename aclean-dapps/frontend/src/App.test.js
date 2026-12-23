@@ -18,4 +18,5 @@ test('opens without a wallet and recommends MetaMask', async () => {
 	expect(
 		screen.getByText('We recommend installing MetaMask')
 	).toBeInTheDocument();
+	expect(screen.getByRole('note')).toHaveTextContent('No real money is used');
 });

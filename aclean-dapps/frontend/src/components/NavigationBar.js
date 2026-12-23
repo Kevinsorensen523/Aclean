@@ -11,6 +11,7 @@ import {
 import {
 	NavLink as RouterLink,
 } from 'react-router-dom';
+import { TestnetNotice } from './TestnetNotice';
 import { WalletButton } from './WalletButton';
 import {
 	WALLET_STATUS,
@@ -27,6 +28,7 @@ export const NavigationBar = () => {
 			pb={2}
 			color="white"
 			roundedBottom={'lg'}>
+			<TestnetNotice />
 			<Box
 				bg="aclean.600"
 				w="100%"
