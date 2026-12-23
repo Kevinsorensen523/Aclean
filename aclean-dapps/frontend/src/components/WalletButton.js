@@ -15,6 +15,7 @@ export const WalletButton = (props) => {
 	if (status === WALLET_STATUS.MISSING) {
 		return (
 			<Button
+				variant={'primary'}
 				as={'a'}
 				href={INSTALL_URL}
 				target="_blank"
@@ -28,6 +29,7 @@ export const WalletButton = (props) => {
 	if (status === WALLET_STATUS.DISCONNECTED) {
 		return (
 			<Button
+				variant={'primary'}
 				isLoading={isWalletBusy}
 				onClick={connect}
 				{...props}>
@@ -38,6 +40,7 @@ export const WalletButton = (props) => {
 	if (status === WALLET_STATUS.WRONG_NETWORK) {
 		return (
 			<Button
+				variant={'primary'}
 				isLoading={isWalletBusy}
 				onClick={switchNetwork}
 				{...props}>

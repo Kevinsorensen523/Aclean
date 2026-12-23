@@ -1,11 +1,10 @@
 import { useCallback, useState } from 'react';
-import { Button, Flex, Link as ChakraLink, Stack } from '@chakra-ui/react';
-import { AddIcon, ArrowForwardIcon, DeleteIcon } from '@chakra-ui/icons';
-import { Link as ReactRouterLink } from 'react-router-dom';
+import { Button } from '@chakra-ui/react';
+import { Link } from 'react-router-dom';
 import { EmptyCard } from '../components/EmptyCard';
 import { LoadState } from '../components/LoadState';
 import { PageLayout } from '../components/PageLayout';
-import { ServiceListCard } from '../components/ServiceListCard';
+import { ServiceGrid, ServiceListCard } from '../components/ServiceListCard';
 import { WalletRequired } from '../components/WalletRequired';
 import { toService } from '../utilities/contractData';
 import { useContractData } from '../utilities/useContractData';
@@ -40,54 +39,38 @@ const MyServiceList = () => {
 
 	return (
 		<>
-			<Flex
-				justifyContent={'flex-end'}
-				marginBottom={4}>
-				<ChakraLink
-					as={ReactRouterLink}
-					to={'/new-service'}>
-					<Button
-						leftIcon={<AddIcon />}
-						colorScheme="aclean">
-						New Service
-					</Button>
-				</ChakraLink>
-			</Flex>
-			<Stack direction={'column'}>
-				{services.length === 0 && <EmptyCard>No services to display</EmptyCard>}
+			<Button
+				as={Link}
+				to="/new-service"
+				variant={'primary'}
+				marginBottom={6}>
+				Offer a service
+			</Button>
+			{services.length === 0 && (
+				<EmptyCard>You have not offered any services yet.</EmptyCard>
+			)}
+			<ServiceGrid>
 				{services.map((service) => (
 					<ServiceListCard
 						key={service.id}
-						service={service}>
-						<ChakraLink
-							as={ReactRouterLink}
-							to={`/detail-my-service/${service.id}`}>
-							<Button
-								rightIcon={<ArrowForwardIcon />}
-								size={'sm'}
-								textColor={'aclean.500'}
-								fontWeight={500}
-								backgroundColor={'white'}>
-								Detail Service
-							</Button>
-						</ChakraLink>
+						service={service}
+						detailPath={`/detail-my-service/${service.id}`}>
 						<Button
-							leftIcon={<DeleteIcon />}
 							size={'sm'}
-							colorScheme="red"
+							variant={'danger'}
 							isDisabled={isSending}
 							onClick={() => deleteService(service.id)}>
 							Delete Service
 						</Button>
 					</ServiceListCard>
 				))}
-			</Stack>
+			</ServiceGrid>
 		</>
 	);
 };
 
 export const MyService = () => (
-	<PageLayout title="My Service">
+	<PageLayout title="My services">
 		<WalletRequired purpose="manage your services">
 			<MyServiceList />
 		</WalletRequired>

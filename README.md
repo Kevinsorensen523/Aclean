@@ -2,6 +2,14 @@
 
 Aclean Dapps Github Repository along with Documentation for running the Application Locally.
 
+## Live Demo
+
+- Website: https://aclean.43.153.70.242.sslip.io
+- Network: Sepolia testnet (chain ID 11155111). No real money is used.
+- Contract: [`0xE03b9cc20190e55F6B9F3C8D0188628B385ad751`](https://sepolia.etherscan.io/address/0xE03b9cc20190e55F6B9F3C8D0188628B385ad751)
+
+You can browse without a wallet. To place an order, install MetaMask and get free test ETH from a [Sepolia faucet](https://sepolia-faucet.pk910.de/).
+
 ## Team Member Group 02
 
 - Kevin Sorensen (00000062002) - [@Kevinsorensen523](https://github.com/Kevinsorensen523)
@@ -138,7 +146,7 @@ Everything stored in the contract is public, including the contact details of pr
 ## Miscellaneous Information
 
 - You can browse services without a wallet. We recommend installing MetaMask, because you need it to order or offer a service
-- Services are read through the network in `frontend/.env.example` (Ganache by default), so Ganache must be running. To use another network, copy that file to `.env.local` and change the values
+- Services are read through the network in `frontend/.env.example` (Ganache by default), so Ganache must be running for `npm start`. `npm run build` uses the Sepolia testnet from `frontend/.env.production`. To use another network, copy that file to `.env.local` and change the values
 - Don't use currency other than ETH and don't use real ETH
 
 ### Work Organization
@@ -154,7 +162,6 @@ Everything stored in the contract is public, including the contact details of pr
 ### Detail
 
 - `README.md` is important; primarily to tell how to use your project. Keep it simple and straightforward.
-- If an error occurs, it is the user's fault, not the developer's 😊
 
 ## Making Changes
 
@@ -185,6 +192,8 @@ Everything stored in the contract is public, including the contact details of pr
 
 ### Unreleased
 
+- Redesign the pages, fix the layout on phones, and use English everywhere
+- Run the public demo on the Sepolia testnet, with a notice that no real money is used
 - Fix payments: exact price check, prices in wei, payout to the original provider
 - Add order cancellation with refund, including a 14-day limit for started orders
 - Use permanent service and order IDs

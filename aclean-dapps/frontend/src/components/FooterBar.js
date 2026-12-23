@@ -1,97 +1,59 @@
-import {
-	Box,
-	Heading,
-	Flex,
-	Spacer,
-	Container,
-	Link as ChakraLink,
-	Text,
-} from '@chakra-ui/react';
-import {
-	NavLink as RouterLink,
-} from 'react-router-dom';
+import { Box, Container, Flex, Link, Text } from '@chakra-ui/react';
+import { NavLinks } from './NavLinks';
+import { Wordmark } from './Wordmark';
+import { getContractUrl } from '../utilities/network';
+
+const SOURCE_URL = 'https://github.com/Kevinsorensen523/Aclean';
 
 export const FooterBar = () => {
+	const contractUrl = getContractUrl();
+
 	return (
 		<Box
-			bg="aclean.700"
-			maxWidth={'100dvw'}
-			pt={2}
-			color="white"
-			roundedTop={'lg'}>
-			<Box
-				bg="aclean.600"
-				w="100%"
-				pt={2}
-				color="white"
-				roundedTop={'lg'}>
-				<Box
-					bg="aclean.500"
-					w="100%"
-					paddingY={4}
-					color="white"
-					roundedTop={'lg'}>
-					<Container maxW={'container.xl'}>
-						<Flex
-							flexDirection={'column'}
-							gap={4}>
-							<Flex flexDirection={'row'}>
-								<ChakraLink
-									as={RouterLink}
-									to="/"
-									_activeLink={{ fontWeight: 900 }}
-									_hover={{ textDecoration: 'none' }}>
-									<Heading
-										as="h1"
-										size="3xl"
-										noOfLines={1}
-										fontStyle={'italic'}>
-										AClean
-									</Heading>
-								</ChakraLink>
-
-								<Spacer />
-
-								<Flex
-									flexDirection={'column'}
-									alignItems={'end'}
-									gap={1}
-									fontSize={'sm'}>
-									<ChakraLink
-										as={RouterLink}
-										to={'/transaction-history'}
-										_activeLink={{ fontWeight: 900 }}
-										_hover={{ textDecoration: 'none' }}>
-										Transaction History
-									</ChakraLink>
-									<ChakraLink
-										as={RouterLink}
-										to={'/my-service'}
-										_activeLink={{ fontWeight: 900 }}
-										_hover={{ textDecoration: 'none' }}>
-										My Service
-									</ChakraLink>
-									<ChakraLink
-										as={RouterLink}
-										to={'/about-us'}
-										_activeLink={{ fontWeight: 900 }}
-										_hover={{ textDecoration: 'none' }}>
-										About Us
-									</ChakraLink>
-								</Flex>
-							</Flex>
-
-							<Text
-								fontSize={'xs'}
-								textAlign={'center'}>
-								Copyright © {new Date().getFullYear()}
-								<br />
-								Made with ❤️ by AClean Developer
-							</Text>
-						</Flex>
-					</Container>
-				</Box>
-			</Box>
+			as="footer"
+			bg="aclean.900"
+			borderTop={'1px solid'}
+			borderColor={'aclean.800'}>
+			<Container
+				maxW={'container.xl'}
+				paddingY={8}>
+				<Flex
+					justifyContent={'space-between'}
+					flexWrap={'wrap'}
+					gap={6}>
+					<Box>
+						<Wordmark />
+						<Text
+							marginTop={2}
+							fontSize={'sm'}
+							color={'whiteAlpha.800'}>
+							© {new Date().getFullYear()} AClean
+						</Text>
+					</Box>
+					<Flex
+						columnGap={6}
+						rowGap={2}
+						flexWrap={'wrap'}
+						alignItems={'flex-start'}
+						fontSize={'sm'}>
+						<NavLinks />
+						{contractUrl && (
+							<Link
+								href={contractUrl}
+								paddingY={1}
+								isExternal>
+								Smart contract
+							</Link>
+						)}
+						<Link
+							href={SOURCE_URL}
+							paddingY={1}
+							isExternal>
+							Source code
+						</Link>
+					</Flex>
+				</Flex>
+			</Container>
 		</Box>
 	);
 };

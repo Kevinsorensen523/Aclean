@@ -35,7 +35,7 @@ const Fonts = () => (
 
           @font-face {
             font-family: "Inter";
-            font-weight: 500;
+            font-weight: 100 900;
             font-style: normal;
             src: url('/fonts/inter/Inter-VariableFont_slnt,wght.ttf');
           }

@@ -16,7 +16,7 @@ import { useContractData } from '../utilities/useContractData';
 import { useNotify } from '../utilities/useNotify';
 import { useServiceContract } from '../utilities/useServiceContract';
 
-const EMPTY_MESSAGE = 'No transactions to display';
+const EMPTY_MESSAGE = 'No orders here yet.';
 
 // Loaded by ID because getAllServices() leaves out deleted services.
 const loadServiceNames = async (contract, orders) => {
@@ -64,10 +64,10 @@ const OrderLists = () => {
 		}
 	};
 
-	const renderAction = (order, { method, label, doneText, colorScheme }) => (
+	const renderAction = (order, { method, label, doneText, variant }) => (
 		<Button
 			size={'sm'}
-			colorScheme={colorScheme}
+			variant={variant}
 			isDisabled={isSending}
 			onClick={() => sendAction(method, order.id, doneText)}>
 			{label}
@@ -79,7 +79,7 @@ const OrderLists = () => {
 			method: 'cancelOrder',
 			label: 'Cancel & Refund',
 			doneText: 'cancelled and refunded',
-			colorScheme: 'red',
+			variant: 'danger',
 		});
 
 	if (!data) return <LoadState error={error} />;
@@ -98,7 +98,7 @@ const OrderLists = () => {
 				as={'h2'}
 				size={'md'}
 				marginBottom={4}>
-				Your Orders (as Customer)
+				Services you ordered
 			</Heading>
 			<Stack direction={'column'}>
 				{customerOrders.length === 0 && <EmptyCard>{EMPTY_MESSAGE}</EmptyCard>}
@@ -107,13 +107,13 @@ const OrderLists = () => {
 						key={order.id}
 						order={order}
 						serviceName={serviceNames[order.serviceId]}
-						counterparty={`Service Provider: ${order.provider}`}>
+						counterparty={`Provider: ${order.provider}`}>
 						{order.status === ORDER_STATUS.IN_PROGRESS &&
 							renderAction(order, {
 								method: 'confirmOrder',
 								label: 'Confirm Completion',
 								doneText: 'confirmed',
-								colorScheme: 'green',
+								variant: 'primary',
 							})}
 						{canCustomerCancel(order) && renderCancel(order)}
 					</OrderCard>
@@ -123,9 +123,9 @@ const OrderLists = () => {
 			<Heading
 				as={'h2'}
 				size={'md'}
-				marginTop={8}
+				marginTop={12}
 				marginBottom={4}>
-				Orders for Your Services (as Service Provider)
+				Orders from your customers
 			</Heading>
 			<Stack direction={'column'}>
 				{providerOrders.length === 0 && <EmptyCard>{EMPTY_MESSAGE}</EmptyCard>}
@@ -140,7 +140,7 @@ const OrderLists = () => {
 								method: 'startOrder',
 								label: 'Start Order',
 								doneText: 'started',
-								colorScheme: 'orange',
+								variant: 'primary',
 							})}
 						{[ORDER_STATUS.PENDING, ORDER_STATUS.IN_PROGRESS].includes(
 							order.status
@@ -153,8 +153,8 @@ const OrderLists = () => {
 };
 
 export const TransactionHistory = () => (
-	<PageLayout title="Transaction History">
-		<WalletRequired purpose="see your transactions">
+	<PageLayout title="My orders">
+		<WalletRequired purpose="see your orders">
 			<OrderLists />
 		</WalletRequired>
 	</PageLayout>

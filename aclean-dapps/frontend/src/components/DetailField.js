@@ -1,14 +1,12 @@
-import { Box, Stack, Text } from '@chakra-ui/react';
+import { Box, Text } from '@chakra-ui/react';
 
 export const DetailField = ({ label, children }) => (
-	<Stack spacing={'-3'}>
+	<Box>
 		<Text
-			fontSize={'xl'}
-			fontFamily={'heading'}
-			fontWeight={700}
-			fontStyle={'italic'}>
+			fontSize={'sm'}
+			color={'whiteAlpha.700'}>
 			{label}
 		</Text>
-		<Box>{children}</Box>
-	</Stack>
+		<Box overflowWrap={'anywhere'}>{children}</Box>
+	</Box>
 );

@@ -1,16 +1,13 @@
-import { Card, CardBody, Heading } from '@chakra-ui/react';
+import { Card, CardBody } from '@chakra-ui/react';
 
-export const EmptyCard = ({ children }) => (
+export const EmptyCard = ({ isError = false, children }) => (
 	<Card
-		bgGradient="linear(to-br, black, red.500)"
-		textColor={'white'}
-		variant="outline">
-		<CardBody>
-			<Heading
-				size={'lg'}
-				textAlign={'center'}>
-				{children}
-			</Heading>
+		borderColor={isError ? 'red.300' : 'aclean.700'}
+		borderStyle={isError ? 'solid' : 'dashed'}>
+		<CardBody
+			paddingY={10}
+			textAlign={'center'}>
+			{children}
 		</CardBody>
 	</Card>
 );

@@ -1,14 +1,19 @@
 import { Image } from '@chakra-ui/react';
+import { getCategoryImage } from '../utilities/categories';
 import { isImageUrl } from '../utilities/contractData';
 
-const DEFAULT_IMAGE =
-	'https://media.pricebook.co.id/article/5e5e294ab92c2e49128b456b/5e5e294ab92c2e49128b456b_1638247494.jpg';
-
-export const ServiceImage = ({ service, ...props }) => (
-	<Image
-		objectFit="cover"
-		src={isImageUrl(service.logo) ? service.logo : DEFAULT_IMAGE}
-		alt={service.name}
-		{...props}
-	/>
-);
+// Chakra shows the fallback while a custom logo loads, or if it is broken.
+export const ServiceImage = ({ service, ...props }) => {
+	const categoryImage = getCategoryImage(service.category);
+	return (
+		<Image
+			src={isImageUrl(service.logo) ? service.logo : categoryImage}
+			fallbackSrc={categoryImage}
+			alt=""
+			width={'full'}
+			aspectRatio={'8 / 5'}
+			objectFit={'cover'}
+			{...props}
+		/>
+	);
+};

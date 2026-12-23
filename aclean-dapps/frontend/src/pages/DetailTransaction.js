@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Card, CardBody, Divider, Heading, Stack } from '@chakra-ui/react';
+import { Card, CardBody, Heading, SimpleGrid, Stack } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
 import { DetailField } from '../components/DetailField';
 import { LoadState } from '../components/LoadState';
@@ -26,7 +26,7 @@ export const DetailTransaction = () => {
 
 	if (!detail) {
 		return (
-			<PageLayout title={`Detail Transaction History ${id}`}>
+			<PageLayout title={`Order #${id}`}>
 				<LoadState error={error} />
 			</PageLayout>
 		);
@@ -34,43 +34,46 @@ export const DetailTransaction = () => {
 
 	const { order, service } = detail;
 	return (
-		<PageLayout title={`Detail Transaction History ${order.id}`}>
-			<Card
-				bgGradient="linear(to-br, black, aclean.500)"
-				variant="outline"
-				textColor={'white'}>
-				<CardBody>
-					<Stack spacing="3">
-						<Heading
-							as={'h2'}
-							textAlign={'center'}
-							fontStyle={'italic'}>
-							Detail Transaction
-						</Heading>
-						<DetailField label="Transaction ID">{order.id}</DetailField>
-						<DetailField label="Status">
+		<PageLayout title={`Order #${order.id}`}>
+			<SimpleGrid
+				columns={{ base: 1, md: 2 }}
+				spacing={6}>
+				<Card>
+					<CardBody>
+						<Stack spacing={4}>
+							<Heading
+								as={'h2'}
+								size={'md'}>
+								Payment
+							</Heading>
 							<OrderStatusTag status={order.status} />
-						</DetailField>
-						<DetailField label="Transaction Date">
-							{order.createdAt.toUTCString()}
-						</DetailField>
-						<DetailField label="From">{order.user}</DetailField>
-						<DetailField label="To">{order.provider}</DetailField>
-						<DetailField label="Amount">{formatEth(order.price)}</DetailField>
-						<Divider />
-						<Heading
-							as={'h2'}
-							textAlign={'center'}
-							fontStyle={'italic'}>
-							Detail The Service
-						</Heading>
-						<DetailField label="Title Service">{service.name}</DetailField>
-						<DetailField label="Address">{service.addressDetail}</DetailField>
-						<DetailField label="Phone Number">{service.phoneNumber}</DetailField>
-						<DetailField label="Email Address">{service.email}</DetailField>
-					</Stack>
-				</CardBody>
-			</Card>
+							<DetailField label="Amount">{formatEth(order.price)}</DetailField>
+							<DetailField label="Ordered on">
+								{order.createdAt.toUTCString()}
+							</DetailField>
+							<DetailField label="Customer wallet">{order.user}</DetailField>
+							<DetailField label="Provider wallet">{order.provider}</DetailField>
+						</Stack>
+					</CardBody>
+				</Card>
+				<Card>
+					<CardBody>
+						<Stack spacing={4}>
+							<Heading
+								as={'h2'}
+								size={'md'}>
+								Service
+							</Heading>
+							<DetailField label="Name">{service.name}</DetailField>
+							<DetailField label="Service area">
+								{service.addressDetail}
+							</DetailField>
+							<DetailField label="Phone">{service.phoneNumber}</DetailField>
+							<DetailField label="Email">{service.email}</DetailField>
+						</Stack>
+					</CardBody>
+				</Card>
+			</SimpleGrid>
 		</PageLayout>
 	);
 };
