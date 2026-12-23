@@ -8,7 +8,6 @@ import {
 	Text,
 } from '@chakra-ui/react';
 import {
-	Link as ReactRouterLink,
 	NavLink as RouterLink,
 } from 'react-router-dom';
 

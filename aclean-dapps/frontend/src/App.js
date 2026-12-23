@@ -3,6 +3,7 @@ import { ChakraProvider } from "@chakra-ui/react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Theme from "./theme/theme";
 import Fonts from "./utilities/fonts";
+import { ServiceContractProvider } from "./utilities/ServiceContractProvider";
 import { Home } from "./pages/Home";
 import { DetailService } from "./pages/DetailService";
 import { OrderService } from "./pages/OrderService";
@@ -61,7 +62,9 @@ function App() {
   return (
     <ChakraProvider theme={Theme}>
       <Fonts />
-      <RouterProvider router={router} />
+      <ServiceContractProvider>
+        <RouterProvider router={router} />
+      </ServiceContractProvider>
     </ChakraProvider>
   );
 }
